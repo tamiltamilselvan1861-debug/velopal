@@ -1,0 +1,23 @@
+{
+  "name": "VeloPal — Good vibes. Good company.",
+  "short_name": "VeloPal",
+  "description": "Book verified companions in Tamil Nadu for strictly platonic activities — coffee, walks, movies, events, language practice, and travel. 18+ only.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080914",
+  "theme_color": "#7C5CFF",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,535 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account and safety profile isolated to owner and admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["customer", "companion"] },
+        "city": { "type": "string", "maxLength": 60 },
+        "district": { "type": "string", "maxLength": 60 },
+        "area": { "type": "string", "maxLength": 100 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "emergencyContactName": { "type": "string", "maxLength": 80 },
+        "emergencyContactPhone": { "type": "string", "maxLength": 24 },
+        "upiId": { "type": "string", "maxLength": 100 },
+        "idVerificationStatus": { "type": "string", "enum": ["none", "pending", "verified", "rejected"] },
+        "partnerStatus": { "type": "string", "enum": ["not_submitted", "pending", "approved", "rejected"] },
+        "verifiedName": { "type": "string", "maxLength": 80 },
+        "partnerRejectionReason": { "type": "string", "maxLength": 400 },
+        "partnerSubmittedAt": { "type": "string", "format": "date-time" },
+        "phone": { "type": "string", "maxLength": 24 },
+        "platonicTermsAccepted": { "type": "boolean" },
+        "ageConfirmed": { "type": "boolean" },
+        "termsVersion": { "type": "string", "maxLength": 40 },
+        "termsAcceptedAt": { "type": "string", "format": "date-time" },
+        "isBlocked": { "type": "boolean" },
+        "blocked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "platonicTermsAccepted", "ageConfirmed", "createdAt", "updatedAt"]
+    },
+    "CompanionProfile": {
+      "title": "CompanionProfile",
+      "description": "Publicly browsable Tamil Nadu platonic partner listing with no contact PII.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 60 },
+        "district": { "type": "string", "maxLength": 60 },
+        "area": { "type": "string", "maxLength": 100 },
+        "tagline": { "type": "string", "maxLength": 140 },
+        "bio": { "type": "string", "maxLength": 800 },
+        "hourlyRate": { "type": "number" },
+        "languages": { "type": "array", "description": "Up to 8 spoken languages" },
+        "interests": { "type": "array", "description": "Up to 10 interests" },
+        "activities": { "type": "array", "description": "Up to 8 offered platonic activities" },
+        "availabilityDays": { "type": "array", "description": "Up to 7 weekday codes" },
+        "isAvailable": { "type": "boolean" },
+        "photoUrl": { "type": "string", "maxLength": 2000 },
+        "facePhoto": { "type": "string", "maxLength": 240000 },
+        "facePhotoUpdatedAt": { "type": "string", "format": "date-time" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "totalBookings": { "type": "number" },
+        "verified": { "type": "boolean" },
+        "verifiedName": { "type": "string", "maxLength": 80 },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "rejectionReason": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "city", "district", "area", "bio", "hourlyRate", "languages", "activities", "availabilityDays", "isAvailable", "verified", "approvalStatus", "createdAt", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Platonic companion booking with structured city/district and manual UPI payment verification.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 80 },
+        "companionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companionOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companionName": { "type": "string", "maxLength": 80 },
+        "companionCity": { "type": "string", "maxLength": 60 },
+        "companionDistrict": { "type": "string", "maxLength": 60 },
+        "activity": { "type": "string", "maxLength": 60 },
+        "date": { "type": "string", "maxLength": 20 },
+        "timeSlot": { "type": "string", "maxLength": 20 },
+        "durationHours": { "type": "number" },
+        "meetingPlace": { "type": "string", "maxLength": 180 },
+        "hourlyRate": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "commissionAmount": { "type": "number" },
+        "companionPayout": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined", "confirmed", "completed", "cancelled"] },
+        "paymentProvider": { "type": "string", "enum": ["upi_manual", "razorpay"] },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "submitted", "confirmed", "rejected"] },
+        "utrNumber": { "type": "string", "maxLength": 32 },
+        "paymentScreenshotUrl": { "type": "string", "maxLength": 2000 },
+        "paymentRejectionReason": { "type": "string", "maxLength": 500 },
+        "platonicConfirmed": { "type": "boolean" },
+        "trackingStatus": { "type": "string", "enum": ["idle", "arrived", "in_meet", "finished"] },
+        "meetStartedAt": { "type": "string", "format": "date-time" },
+        "meetEndedAt": { "type": "string", "format": "date-time" },
+        "tripShareToken": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "customerName", "companionId", "companionOwnerId", "companionName", "companionCity", "companionDistrict", "activity", "date", "timeSlot", "durationHours", "meetingPlace", "hourlyRate", "totalAmount", "commissionAmount", "companionPayout", "status", "paymentProvider", "paymentStatus", "platonicConfirmed", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Sanitized in-app message scoped to an accepted booking.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "maxLength": 80 },
+        "text": { "type": "string", "maxLength": 500 },
+        "wasFiltered": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "text", "wasFiltered", "createdAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Two-way rating and feedback submitted after a completed booking.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "targetUserId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 400 },
+        "direction": { "type": "string", "enum": ["customer_to_companion", "companion_to_customer"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingId", "authorId", "authorName", "targetUserId", "rating", "comment", "direction", "createdAt"]
+    },
+    "PayoutRequest": {
+      "title": "PayoutRequest",
+      "description": "Partner withdrawal request processed manually by admin.",
+      "type": "object",
+      "properties": {
+        "companionOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companionName": { "type": "string", "maxLength": 80 },
+        "upiId": { "type": "string", "maxLength": 100 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["requested", "paid", "rejected"] },
+        "utrNumber": { "type": "string", "maxLength": 40 },
+        "paidAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["companionOwnerId", "companionName", "upiId", "amount", "status", "createdAt", "updatedAt"]
+    },
+    "SafetyReport": {
+      "title": "SafetyReport",
+      "description": "User report for safety violations or non-platonic behavior.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportedUserId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportedName": { "type": "string", "maxLength": 80 },
+        "reason": { "type": "string", "maxLength": 100 },
+        "details": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "reportedUserId", "reportedName", "reason", "details", "status", "createdAt", "updatedAt"]
+    },
+    "IdVerification": {
+      "title": "IdVerification",
+      "description": "Government ID upload metadata for admin verification review.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "maxLength": 80 },
+        "docType": { "type": "string", "enum": ["aadhaar", "passport", "driving_license", "voter_id"] },
+        "fileName": { "type": "string", "maxLength": 140 },
+        "fileUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "docType", "fileName", "status", "createdAt", "updatedAt"]
+    },
+    "SosAlert": {
+      "title": "SosAlert",
+      "description": "Emergency SOS alert capturing shared live location.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "maxLength": 80 },
+        "userRole": { "type": "string", "enum": ["customer", "companion"] },
+        "userPhone": { "type": "string", "maxLength": 24 },
+        "bookingId": { "type": "string", "maxLength": 128 },
+        "contactName": { "type": "string", "maxLength": 80 },
+        "contactPhone": { "type": "string", "maxLength": 24 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "mapsUrl": { "type": "string", "maxLength": 300 },
+        "locationUpdatedAt": { "type": "string", "format": "date-time" },
+        "locationDenied": { "type": "boolean" },
+        "trail": { "type": "array", "description": "Up to 40 live GPS trail coordinates" },
+        "resolutionNote": { "type": "string", "maxLength": 300 },
+        "userPhotoUrl": { "type": "string", "maxLength": 2000 },
+        "userVerified": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "acknowledged", "resolved"] },
+        "acknowledgedAt": { "type": "string", "format": "date-time" },
+        "resolvedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "contactName", "contactPhone", "status", "createdAt"]
+    },
+    "CityAlert": {
+      "title": "CityAlert",
+      "description": "Notify-me subscription when a Tamil Nadu city has no companions yet.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "maxLength": 60 },
+        "district": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "city", "district", "createdAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Admin-controlled hourly rate limits for partner listings.",
+      "type": "object",
+      "properties": {
+        "minHourlyRate": { "type": "number" },
+        "maxHourlyRate": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["minHourlyRate", "maxHourlyRate", "updatedAt"]
+    },
+    "PartnerKycSubmission": {
+      "title": "PartnerKycSubmission",
+      "description": "Private partner KYC package with selfie video, masked ID photo, address proof, and terms acceptance timestamp.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 80 },
+        "docType": { "type": "string", "enum": ["aadhaar", "driving_license", "voter_id", "passport"] },
+        "selfieVideoUrl": { "type": "string", "maxLength": 2000 },
+        "selfieVideoUploadedAt": { "type": "string", "format": "date-time" },
+        "livenessCode": { "type": "string", "pattern": "^\\d{6}$" },
+        "livenessCodeId": { "type": "string", "maxLength": 128 },
+        "livenessCodeCreatedAt": { "type": "string", "format": "date-time" },
+        "livenessCodeExpiresAt": { "type": "string", "format": "date-time" },
+        "idPhotoUrl": { "type": "string", "maxLength": 2000 },
+        "addressProofUrl": { "type": "string", "maxLength": 2000 },
+        "fullAddress": { "type": "string", "maxLength": 300 },
+        "district": { "type": "string", "maxLength": 60 },
+        "city": { "type": "string", "maxLength": 60 },
+        "pincode": { "type": "string", "pattern": "^\\d{6}$" },
+        "termsVersion": { "type": "string", "maxLength": 40 },
+        "termsAcceptedAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["not_submitted", "pending", "approved", "rejected"] },
+        "rejectionReason": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "docType", "selfieVideoUrl", "idPhotoUrl", "addressProofUrl", "fullAddress", "district", "city", "pincode", "termsVersion", "termsAcceptedAt", "status", "createdAt", "updatedAt"]
+    },
+    "PartnerLivenessCode": {
+      "title": "PartnerLivenessCode",
+      "description": "Client-generated (crypto.getRandomValues) single-use 6-digit liveness code stored at verifications/{uid}/codes/{codeId} with 10-minute expiry.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "pattern": "^\\d{6}$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "used": { "type": "boolean" },
+        "usedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "createdAt", "expiresAt", "used"]
+    },
+    "UsedUtr": {
+      "title": "UsedUtr",
+      "description": "Global uniqueness lock preventing reuse of the same 12-digit UPI UTR across bookings.",
+      "type": "object",
+      "properties": {
+        "utr": { "type": "string", "pattern": "^\\d{12}$" },
+        "bookingId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["utr", "bookingId", "userId", "createdAt"]
+    },
+    "WalletRecord": {
+      "title": "WalletRecord",
+      "description": "Partner earnings wallet updated exclusively by the verified admin after confirming UPI payment.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "availableBalance": { "type": "number" },
+        "totalEarned": { "type": "number" },
+        "pendingPayout": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "availableBalance", "totalEarned", "pendingPayout", "updatedAt"]
+    },
+    "PaymentSettings": {
+      "title": "PaymentSettings",
+      "description": "Live admin-configured UPI ID used across all booking payment QR codes and deep links.",
+      "type": "object",
+      "properties": {
+        "upiId": { "type": "string", "maxLength": 100 },
+        "payeeName": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["upiId", "payeeName", "updatedAt"]
+    },
+    "PaymentUpiChangeLog": {
+      "title": "PaymentUpiChangeLog",
+      "description": "Immutable admin audit log of every Payment UPI ID change.",
+      "type": "object",
+      "properties": {
+        "oldUpiId": { "type": "string", "maxLength": 100 },
+        "newUpiId": { "type": "string", "maxLength": 100 },
+        "changedBy": { "type": "string", "maxLength": 160 },
+        "changedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["oldUpiId", "newUpiId", "changedBy", "changedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification delivered to partners when admin approves, rejects, or revokes verification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 400 },
+        "type": { "type": "string", "enum": ["kyc_approved", "kyc_rejected", "kyc_revoked", "payout_paid", "payment_submitted", "safety_alert", "info"] },
+        "reason": { "type": "string", "maxLength": 400 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "type", "read", "createdAt"]
+    },
+    "PartnerProfile": {
+      "title": "PartnerProfile",
+      "description": "Partner listing facePhoto and district/city/area mirror stored without Firebase Storage.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 80 },
+        "district": { "type": "string", "maxLength": 60 },
+        "city": { "type": "string", "maxLength": 60 },
+        "area": { "type": "string", "maxLength": 100 },
+        "facePhoto": { "type": "string", "maxLength": 240000 },
+        "facePhotoUpdatedAt": { "type": "string", "format": "date-time" },
+        "approvalStatus": { "type": "string", "enum": ["not_submitted", "pending", "approved", "rejected", "revoked"] },
+        "verifiedName": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "district", "city", "area", "facePhoto", "updatedAt"]
+    },
+    "PartnerPayoutUpi": {
+      "title": "PartnerPayoutUpi",
+      "description": "Private partner payout UPI ID, admin-reviewed name-match & approval fields accessible only to owner and admin.",
+      "type": "object",
+      "properties": {
+        "upiId": { "type": "string", "maxLength": 100 },
+        "holderName": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "history": { "type": "array", "description": "Up to 5 recent UPI change entries" },
+        "nameMatch": { "type": "string", "enum": ["match", "partial", "mismatch"] },
+        "nameMatchScore": { "type": "number" },
+        "upiApprovalStatus": { "type": "string", "enum": ["pending_review", "approved", "rejected"] },
+        "upiRejectionReason": { "type": "string", "maxLength": 300 },
+        "upiReviewedUpiId": { "type": "string", "maxLength": 100 },
+        "upiReviewedHolderName": { "type": "string", "maxLength": 80 },
+        "upiReviewedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["upiId", "holderName", "updatedAt"]
+    },
+    "LiveLocation": {
+      "title": "LiveLocation",
+      "description": "Opt-in live meetup GPS coordinate scoped to booking participants and admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "bookingId": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["customer", "companion"] },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "photoUrl": { "type": "string", "maxLength": 220000 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "speed": { "type": "number" },
+        "status": { "type": "string", "enum": ["idle", "arrived", "in_meet", "finished"] },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "bookingId", "role", "displayName", "lat", "lng", "accuracy", "updatedAt", "expiresAt"]
+    },
+    "TripShare": {
+      "title": "TripShare",
+      "description": "Read-only emergency safety link doc accessed by trusted friend via token.",
+      "type": "object",
+      "properties": {
+        "token": { "type": "string", "maxLength": 80 },
+        "bookingId": { "type": "string", "maxLength": 128 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "ownerName": { "type": "string", "maxLength": 80 },
+        "partnerName": { "type": "string", "maxLength": 80 },
+        "venueName": { "type": "string", "maxLength": 140 },
+        "venueLat": { "type": "number" },
+        "venueLng": { "type": "number" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["token", "bookingId", "ownerUid", "ownerName", "partnerName", "venueName", "active", "updatedAt", "expiresAt"]
+    },
+    "VerificationVideo": {
+      "title": "VerificationVideo",
+      "description": "Private base64 selfie liveness video fallback stored when Firebase Storage fails, with 30-day post-review TTL timestamp.",
+      "type": "object",
+      "properties": {
+        "data": { "type": "string", "maxLength": 920000 },
+        "mimeType": { "type": "string", "maxLength": 80 },
+        "sizeBytes": { "type": "number" },
+        "codeId": { "type": "string", "maxLength": 128 },
+        "chunkCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["data", "mimeType", "sizeBytes", "codeId", "createdAt"]
+    },
+    "VerificationVideoChunk": {
+      "title": "VerificationVideoChunk",
+      "description": "700 KB ordered base64 chunk for verification videos exceeding ~900 KB.",
+      "type": "object",
+      "properties": {
+        "index": { "type": "number" },
+        "data": { "type": "string", "maxLength": 720000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["index", "data", "createdAt"]
+    },
+    "VerificationFile": {
+      "title": "VerificationFile",
+      "description": "Private compressed JPEG base64 fallback for KYC ID proof or address proof when Firebase Storage fails, with 30-day post-review TTL timestamp.",
+      "type": "object",
+      "properties": {
+        "data": { "type": "string", "maxLength": 700000 },
+        "mimeType": { "type": "string", "maxLength": 80 },
+        "sizeBytes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["data", "mimeType", "sizeBytes", "createdAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Submitted UPI payment record awaiting admin approval before booking confirmation.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 80 },
+        "customerPhone": { "type": "string", "maxLength": 24 },
+        "partnerId": { "type": "string", "maxLength": 128 },
+        "partnerOwnerId": { "type": "string", "maxLength": 128 },
+        "partnerName": { "type": "string", "maxLength": 80 },
+        "bookingDate": { "type": "string", "maxLength": 20 },
+        "bookingTimeSlot": { "type": "string", "maxLength": 20 },
+        "amount": { "type": "number" },
+        "platformFee": { "type": "number" },
+        "partnerEarning": { "type": "number" },
+        "utr": { "type": "string", "maxLength": 32 },
+        "screenshotRef": { "type": "string", "maxLength": 2000 },
+        "screenshotMimeType": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["pending_verification", "approved", "rejected"] },
+        "rejectionReason": { "type": "string", "maxLength": 300 },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "reviewedBy": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["bookingId", "customerId", "customerName", "partnerId", "partnerName", "amount", "platformFee", "partnerEarning", "status", "submittedAt"]
+    },
+    "PaymentProof": {
+      "title": "PaymentProof",
+      "description": "Compressed base64 UPI payment screenshot fallback stored when Firebase Storage fails.",
+      "type": "object",
+      "properties": {
+        "data": { "type": "string", "maxLength": 700000 },
+        "mimeType": { "type": "string", "maxLength": 80 },
+        "sizeBytes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["data", "mimeType", "sizeBytes", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "UserProfile" }, "description": "Private user profile and emergency contact info" },
+    "/companions/{companionId}": { "schema": { "$ref": "CompanionProfile" }, "description": "Publicly browsable approved Tamil Nadu partners" },
+    "/partners/{partnerId}": { "schema": { "$ref": "PartnerProfile" }, "description": "Partner profile with compressed base64 facePhoto" },
+    "/partners/{partnerId}/payout/default": { "schema": { "$ref": "PartnerPayoutUpi" }, "description": "Private partner payout UPI ID" },
+    "/bookings/{bookingId}": { "schema": { "$ref": "Booking" }, "description": "Bookings between customer and partner" },
+    "/bookings/{bookingId}/messages/{messageId}": { "schema": { "$ref": "ChatMessage" }, "description": "In-app chat thread for accepted bookings" },
+    "/bookings/{bookingId}/live/{liveUid}": { "schema": { "$ref": "LiveLocation" }, "description": "Live GPS coordinates during active meetup window" },
+    "/trip_shares/{token}": { "schema": { "$ref": "TripShare" }, "description": "Private read-only live trip link for trusted contacts" },
+    "/reviews/{reviewId}": { "schema": { "$ref": "Review" }, "description": "Two-way booking reviews" },
+    "/payouts/{payoutId}": { "schema": { "$ref": "PayoutRequest" }, "description": "Partner withdrawal requests" },
+    "/reports/{reportId}": { "schema": { "$ref": "SafetyReport" }, "description": "Safety and conduct reports" },
+    "/verifications/{verificationId}": { "schema": { "$ref": "IdVerification" }, "description": "Legacy ID verification metadata" },
+    "/partnerKyc/{kycId}": { "schema": { "$ref": "PartnerKycSubmission" }, "description": "Private partner KYC submissions (owner and admin only)" },
+    "/verifications/{uid}/codes/{codeId}": { "schema": { "$ref": "PartnerLivenessCode" }, "description": "Single-use 6-digit liveness codes generated with crypto.getRandomValues (owner create/mark-used-once, admin read all)" },
+    "/verifications/{uid}/videos/{videoId}": { "schema": { "$ref": "VerificationVideo" }, "description": "Private fallback liveness selfie video (owner create, verified admin read/review-TTL/delete only)" },
+    "/verifications/{uid}/videos/{videoId}/chunks/{chunkId}": { "schema": { "$ref": "VerificationVideoChunk" }, "description": "700 KB ordered base64 video chunks when payload exceeds ~900 KB" },
+    "/verifications/{uid}/files/{fileType}": { "schema": { "$ref": "VerificationFile" }, "description": "Private compressed base64 KYC ID/address proof image fallback (owner create/overwrite, verified admin read/review-TTL/delete only)" },
+    "/usedUtrs/{utrId}": { "schema": { "$ref": "UsedUtr" }, "description": "12-digit UPI UTR duplicate-prevention lock" },
+    "/wallets/{userId}": { "schema": { "$ref": "WalletRecord" }, "description": "Admin-credited partner earnings wallets" },
+    "/sosAlerts/{alertId}": { "schema": { "$ref": "SosAlert" }, "description": "Legacy emergency SOS alerts" },
+    "/sos_alerts/{alertId}": { "schema": { "$ref": "SosAlert" }, "description": "Active emergency SOS alerts with live siren banner for admin" },
+    "/cityAlerts/{alertId}": { "schema": { "$ref": "CityAlert" }, "description": "Notify-me alerts for empty Tamil Nadu cities" },
+    "/settings/platform": { "schema": { "$ref": "PlatformSettings" }, "description": "Admin platform hourly rate limits" },
+    "/settings/payment": { "schema": { "$ref": "PaymentSettings" }, "description": "Live admin Payment UPI ID setting" },
+    "/settings/adminPresence": { "schema": { "type": "object" }, "description": "Admin online heartbeat timestamp for SOS fallback guidance" },
+    "/paymentUpiLogs/{logId}": { "schema": { "$ref": "PaymentUpiChangeLog" }, "description": "Immutable audit log for Payment UPI ID changes" },
+    "/notifications/{notificationId}": { "schema": { "$ref": "Notification" }, "description": "Private in-app notifications for partners and admin" },
+    "/payments/{bookingId}": { "schema": { "$ref": "PaymentRecord" }, "description": "Submitted UPI payment proofs awaiting admin verification" },
+    "/payments/{bookingId}/proof/{proofId}": { "schema": { "$ref": "PaymentProof" }, "description": "Compressed base64 payment screenshot fallback when Firebase Storage fails" }
+  }
+}

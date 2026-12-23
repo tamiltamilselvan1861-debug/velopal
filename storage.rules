@@ -1,0 +1,80 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Global deny by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email == 'tamiltamilselvan301@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isValidImage() {
+      return request.resource != null &&
+        request.resource.contentType.matches('image/.*') &&
+        request.resource.size <= 5 * 1024 * 1024;
+    }
+
+    function isValidVideo() {
+      return request.resource != null &&
+        request.resource.contentType.matches('video/.*') &&
+        request.resource.size <= 30 * 1024 * 1024;
+    }
+
+    function isValidPdf() {
+      return request.resource != null &&
+        request.resource.contentType == 'application/pdf' &&
+        request.resource.size <= 5 * 1024 * 1024;
+    }
+
+    // PRIVATE KYC files (selfie video, masked ID proof, address proof)
+    // Readable ONLY by the owning user and the verified Google admin. NEVER public.
+    match /private_kyc/{userId}/{allPaths=**} {
+      allow read: if (isSignedIn() && request.auth.uid == userId) || isAdmin();
+      allow create, update: if isVerifiedUser() &&
+        request.auth.uid == userId &&
+        (isValidImage() || isValidVideo() || isValidPdf());
+      allow delete: if isAdmin();
+    }
+
+    // PRIVATE UPI payment screenshots
+    // Readable ONLY by uploader (UID prefix) and the verified Google admin. NEVER public.
+    match /private_payments/{bookingId}/{fileName} {
+      allow read: if isAdmin() || (isSignedIn() && fileName.matches('^' + request.auth.uid + '_.*'));
+      allow create, update: if isVerifiedUser() &&
+        bookingId.matches('^[a-zA-Z0-9_\\-]{3,128}$') &&
+        fileName.matches('^' + request.auth.uid + '_.*') &&
+        isValidImage();
+      allow delete: if isAdmin();
+    }
+
+    // Public partner display face photo (shown in approved customer profiles)
+    match /companions/{userId}/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if isVerifiedUser() &&
+        request.auth.uid == userId &&
+        isValidImage();
+      allow delete: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+    }
+
+    // Legacy private verification path kept protected
+    match /verifications/{userId}/{allPaths=**} {
+      allow read: if (isSignedIn() && request.auth.uid == userId) || isAdmin();
+      allow create, update: if isVerifiedUser() &&
+        request.auth.uid == userId &&
+        (isValidImage() || isValidPdf());
+      allow delete: if isAdmin();
+    }
+  }
+}

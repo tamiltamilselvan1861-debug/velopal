@@ -1,0 +1,6 @@
+{
+  "name": "VeloPal",
+  "description": "Strictly platonic, verified adult (18+) companion booking platform with Liquid Glass UI, UPI payments, safety tools, and real-time chat.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
